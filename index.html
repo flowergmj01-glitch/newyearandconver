@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語レッスン: N5 vs N4</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Shippori+Mincho:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+/* 1. GLOBAL & THEME */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #333; /* Dark background for presentation mode */
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Shippori Mincho', serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* Prevent body scroll in presentation mode */
+}
+
+/* 2. SLIDE CONTAINER & LAYOUT */
+
+.slides-wrapper {
+  width: 1280px;
+  height: 720px;
+  position: relative;
+  background: #fcf4f4;
+}
+
+.slide-container {
+  display: none; /* Hidden by default for slideshow */
+  align-items: center;
+  background-color: #fff;
+  border-radius: 0;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  flex-direction: column;
+  height: 720px;
+  justify-content: center;
+  overflow: hidden;
+  padding: 50px;
+  position: absolute; /* Stack slides */
+  top: 0;
+  left: 0;
+  width: 100%;
+  border: 12px solid #b91c1c;
+  z-index: 1;
+}
+
+.slide-container.active {
+  display: flex;
+  z-index: 2;
+}
+
+/* Content wrapper to ensure it sits below canvas */
+.slide-content-layer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* Let clicks pass through to canvas unless on interactive elements */
+}
+
+.slide-content-layer > * {
+  pointer-events: auto; /* Re-enable clicks for text/buttons */
+}
+
+/* 3. CANVAS & INTERACTIVE LAYERS */
+
+.draw-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20; /* Above content */
+  pointer-events: none; /* Controlled by JS based on tool */
+  touch-action: none;
+}
+
+.user-text-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30; /* Above drawing */
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.user-text-item {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px dashed #ccc;
+  padding: 5px 10px;
+  min-width: 50px;
+  cursor: move;
+  pointer-events: auto;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 24px;
+  color: #333;
+  z-index: 31;
+}
+
+.user-text-item:focus {
+  outline: 2px solid #d97706;
+  border: none;
+  background: #fff;
+}
+
+/* 4. TYPOGRAPHY & DECORATION */
+
+/* Ruby Styling */
+ruby { ruby-position: over; }
+rt { font-size: 0.6em; color: #b91c1c; font-family: 'Zen Maru Gothic', sans-serif; }
+
+/* Chinese Text Styling (Traditional) */
+.cn-text {
+  font-family: 'Noto Sans TC', sans-serif; /* Traditional Chinese Font */
+  color: #666;
+  font-size: 0.9em;
+  margin-top: 5px;
+  display: block;
+  font-weight: 400;
+}
+
+.slide-container::before {
+  content: ''; position: absolute; top: 12px; left: 12px; right: 12px; bottom: 12px;
+  border: 2px solid #d97706; z-index: 0; pointer-events: none;
+}
+.slide-container::after {
+  content: ''; position: absolute; top: 0; right: 0; width: 200px; height: 200px;
+  background: radial-gradient(circle at top right, rgba(217, 119, 6, 0.1), transparent 70%);
+  z-index: 0; pointer-events: none;
+}
+
+.slide-container h1, .slide-container h2, .slide-container h3 {
+  font-family: 'Noto Serif JP', serif; color: #b91c1c; margin: 0; line-height: 1.3;
+}
+.slide-container h1 { font-size: 72px; font-weight: 900; text-shadow: 2px 2px 0px #fff; }
+.slide-container .slide-title { font-size: 48px; border-bottom: 3px solid #d97706; padding-bottom: 15px; margin-bottom: 40px; width: 100%; text-align: center; }
+.slide-container h3 { font-size: 28px; color: #333; margin-bottom: 15px; font-weight: 700; }
+.slide-container p, .slide-container li, .slide-container .subtitle {
+  color: #4a4a4a; font-family: 'Zen Maru Gothic', sans-serif; font-size: 22px; line-height: 1.8;
+}
+.slide-container .subtitle { font-family: 'Shippori Mincho', serif; font-size: 28px; color: #d97706; margin-top: 20px; }
+
+/* Layouts */
+.content-area {
+  align-items: center; display: flex; flex-direction: column; flex-grow: 1; justify-content: center; width: 100%;
+}
+.two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; width: 100%; align-items: center; }
+
+.comparison-box {
+  background-color: #fff8f8; border: 1px solid #e5e7eb; border-radius: 12px; padding: 30px; text-align: center;
+  height: 100%; display: flex; flex-direction: column; justify-content: flex-start;
+}
+.comparison-box.n5 { border-top: 6px solid #9ca3af; }
+.comparison-box.n4 { border-top: 6px solid #b91c1c; background-color: #fff0f0; }
+
+.example-sentence {
+  font-size: 20px; background: #fff; padding: 15px; border-radius: 8px; margin: 10px 0; border: 1px dashed #ccc; text-align: left;
+  word-break: keep-all; /* Requirement Met */
+}
+
+.tiled-content { display: flex; gap: 30px; width: 100%; justify-content: center; }
+.image-tile { flex: 1; text-align: center; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #eee; }
+.image-tile .image-wrapper { height: 200px; width: 100%; margin-bottom: 15px; border-radius: 4px; overflow: hidden; }
+.image-tile img { width: 100%; height: 100%; object-fit: cover; }
+.image-tile p { font-weight: bold; color: #b91c1c; font-size: 24px; margin: 0; }
+
+.full-bg-image { background-size: cover; background-position: center; }
+.decorative-icon { font-size: 40px; color: #d97706; margin-bottom: 10px; }
+
+.slide-container.bleed-image-layout { align-items: start; display: grid; gap: 50px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border: none; }
+.slide-container.bleed-image-layout > .content-container { padding: 60px; display: flex; flex-direction: column; justify-content: center; height: 100%; z-index: 10; pointer-events: none;}
+.slide-container.bleed-image-layout > .content-container > * { pointer-events: auto; }
+.slide-container.bleed-image-layout img.bleed-image-side { height: 720px; width: 100%; object-fit: cover; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { padding: 15px; border-bottom: 1px solid #ddd; text-align: left; }
+th { color: #b91c1c; font-family: 'Noto Serif JP'; font-size: 22px; }
+
+.roleplay-box { background: #fff; border-left: 5px solid #b91c1c; padding: 20px; margin-bottom: 20px; width: 100%; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.roleplay-box.person-b { border-left-color: #d97706; background: #fffdf5; }
+.roleplay-speaker { font-weight: bold; color: #b91c1c; margin-bottom: 5px; display: block; }
+.roleplay-box.person-b .roleplay-speaker { color: #d97706; }
+
+/* 5. FLOATING TOOLBAR UI */
+
+.toolbar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(40, 40, 40, 0.95);
+  padding: 10px 20px;
+  border-radius: 50px;
+  display: flex;
+  gap: 15px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  border: 1px solid #555;
+  align-items: center;
+}
+
+.tool-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tool-btn:hover { background: rgba(255,255,255,0.2); }
+.tool-btn.active { background: #d97706; color: #fff; transform: scale(1.1); box-shadow: 0 0 10px #d97706; }
+
+.divider { width: 1px; height: 30px; background: #666; margin: 0 5px; }
+
+.palette {
+  display: flex;
+  gap: 8px;
+  background: rgba(0,0,0,0.3);
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.color-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.2s;
+}
+
+.color-swatch:hover { transform: scale(1.2); }
+.color-swatch.active { border-color: #fff; transform: scale(1.2); box-shadow: 0 0 5px rgba(255,255,255,0.8); }
+
+/* Left Sidebar Word List overflow handling */
+.word-list-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+/* Scrollbar styling */
+.word-list-container::-webkit-scrollbar { width: 6px; }
+.word-list-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+/* 6. PRINT STYLES */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+  
+  body {
+    background: white;
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .slides-wrapper {
+    width: 100%;
+    height: auto;
+    background: none;
+  }
+
+  .slide-container {
+    display: flex !important; /* Force show all */
+    position: relative;
+    page-break-after: always; /* One slide per page */
+    break-after: page;
+    top: auto;
+    left: auto;
+    margin: 0;
+    border: 12px solid #b91c1c !important;
+    width: 100%;
+    height: 100vh; /* Fill the page */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .toolbar {
+    display: none !important;
+  }
+
+  /* Ensure canvases print */
+  .draw-layer, .user-text-layer {
+    z-index: 50;
+    print-color-adjust: exact;
+  }
+  
+  /* Ensure backgrounds print */
+  .slide-container::after, .slide-container::before {
+      -webkit-print-color-adjust: exact;
+  }
+}
+
+    </style>
+</head>
+<body>
+
+<div class="slides-wrapper" id="slidesWrapper">
+
+    <!-- Slide 1: Title Slide -->
+    <!-- Updated Image Source to reliable placeholder -->
+    <div class="slide-container full-bg-image active" id="slide1" style="background-image: url('https://placehold.co/1280x720/e5e7eb/b91c1c?text=Japanese+New+Year+Background');">
+        <div class="slide-content-layer">
+            <div class="content-overlay" style="background: rgba(255, 255, 255, 0.95); padding: 60px; border: 4px double #b91c1c; max-width: 800px; margin: 0 auto; pointer-events: auto;">
+                <div class="decorative-icon"><i class="fa-solid fa-sun"></i></div>
+                <h1><ruby>新年<rt>しんねん</rt></ruby>の<ruby>日本語<rt>にほんご</rt></ruby></h1>
+                <span class="cn-text" style="font-size: 24px; text-align: center; color: #b91c1c; margin-top: 10px;">新年的日語</span>
+                <p class="subtitle">N5とN4の<ruby>境目<rt>さかいめ</rt></ruby> & <ruby>新年<rt>しんねん</rt></ruby>の<ruby>単語<rt>たんご</rt></ruby></p>
+                <span class="cn-text" style="font-size: 20px; text-align: center;">N5和N4的分界線 & 新年單字</span>
+                <div style="margin-top: 20px; font-size: 18px; color: #555;">2026<ruby>年<rt>ねん</rt></ruby>もレベルアップしましょう！<br><span class="cn-text">2026年也一起提升水平吧！</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Concept (Comparison) -->
+    <div class="slide-container" id="slide2">
+        <div class="slide-content-layer">
+            <h2 class="slide-title">N5とN4の「<ruby>壁<rt>かべ</rt></ruby>」<br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">N5和N4的「牆壁」</span></h2>
+            <div class="content-area">
+                <div class="two-column">
+                    <div class="comparison-box n5">
+                        <h3>レベル N5</h3>
+                        <p><strong>「ロボットのような<ruby>会話<rt>かいわ</rt></ruby>」</strong></p>
+                        <span class="cn-text">像機器人的對話</span>
+                        <div class="decorative-icon"><i class="fa-solid fa-robot"></i></div>
+                        <p><ruby>短<rt>みじか</rt></ruby>い<ruby>文<rt>ぶん</rt></ruby></p>
+                        <span class="cn-text">短句</span>
+                        <p><ruby>事実<rt>じじつ</rt></ruby>だけ</p>
+                        <span class="cn-text">只有事實</span>
+                        <p>つながりがない</p>
+                        <span class="cn-text">沒有連接</span>
+                        <div class="example-sentence">
+                            おせちを<ruby>食<rt>た</rt></ruby>べます。<br>おいしいです。<br>
+                            <span class="cn-text">吃御節料理。很好吃。</span>
+                        </div>
+                    </div>
+                    <div class="comparison-box n4">
+                        <h3>レベル N4</h3>
+                        <p><strong>「<ruby>人間<rt>にんげん</rt></ruby>らしい<ruby>流<rt>なが</rt></ruby>れ」</strong></p>
+                        <span class="cn-text">像人類的流暢感</span>
+                        <div class="decorative-icon"><i class="fa-regular fa-comment-dots"></i></div>
+                        <p>つながりがある</p>
+                        <span class="cn-text">有連接</span>
+                        <p><ruby>理由<rt>りゆう</rt></ruby>と<ruby>気持<rt>きも</rt></ruby>ち</p>
+                        <span class="cn-text">理由和心情</span>
+                        <p><ruby>複雑<rt>ふくざつ</rt></ruby>な<ruby>状況<rt>じょうきょう</rt></ruby></p>
+                        <span class="cn-text">複雜的情況</span>
+                        <div class="example-sentence">
+                            おせちがおいしいので、たくさん<ruby>食<rt>た</rt></ruby>べました。<br>
+                            <span class="cn-text">因為御節料理很好吃，所以我吃了很多。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Grammar Key -->
+    <div class="slide-container" id="slide3">
+        <div class="slide-content-layer">
+            <h2 class="slide-title"><ruby>鍵<rt>かぎ</rt></ruby>は「<ruby>接続詞<rt>せつぞくし</rt></ruby>」<br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">關鍵在於「接續詞」</span></h2>
+            <div class="content-area">
+                <p style="text-align: center; margin-bottom: 30px;"><ruby>壁<rt>かべ</rt></ruby>を<ruby>越<rt>こ</rt></ruby>えるために、<ruby>文<rt>ぶん</rt></ruby>をつなぎましょう。<br><span class="cn-text">為了跨越這堵牆，把句子連接起來吧。</span></p>
+                <div class="table-layout">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="25%"><ruby>文法<rt>ぶんぽう</rt></ruby> (Grammar)</th>
+                                <th width="20%"><ruby>意味<rt>いみ</rt></ruby> (Meaning)</th>
+                                <th><ruby>例文<rt>れいぶん</rt></ruby> (Example)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>〜から</strong></td>
+                                <td><ruby>理由<rt>りゆう</rt></ruby> (因為)</td>
+                                <td class="example-sentence"><ruby>寒<rt>さむ</rt></ruby>いから、コタツに<ruby>入<rt>はい</rt></ruby>ります。<br><span class="cn-text">因為很冷，所以進了被爐。</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>〜ので</strong></td>
+                                <td><ruby>原因<rt>げんいん</rt></ruby> (因為~所以)</td>
+                                <td class="example-sentence">お<ruby>正月<rt>しょうがつ</rt></ruby>なので、<ruby>神社<rt>じんじゃ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。<br><span class="cn-text">因為是正月，所以去神社。</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>〜て</strong></td>
+                                <td><ruby>順序<rt>じゅんじょ</rt></ruby> (然後)</td>
+                                <td class="example-sentence"><ruby>神社<rt>じんじゃ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>って、お<ruby>祈<rt>いの</rt></ruby>りをします。<br><span class="cn-text">去神社，然後祈禱。</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Vocab Intro -->
+    <div class="slide-container bleed-image-layout" id="slide4">
+        <div class="content-container">
+            <h2 style="font-size: 50px; color: #b91c1c; margin-bottom: 20px;"><ruby>新年<rt>しんねん</rt></ruby>の<ruby>単語<rt>たんご</rt></ruby></h2>
+            <h3 style="color: #d97706;">新年單字</h3>
+            <p>日本のお<ruby>正月<rt>しょうがつ</rt></ruby>に<ruby>使<rt>つか</rt></ruby>う10<ruby>個<rt>こ</rt></ruby>の<ruby>単語<rt>たんご</rt></ruby>を<ruby>勉強<rt>べんきょう</rt></ruby>しましょう。</p>
+            <span class="cn-text">讓我們學習10個日本新年使用的單字吧。</span>
+            <p>N4の<ruby>文法<rt>ぶんぽう</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>使<rt>つか</rt></ruby>ってみてください。</p>
+            <span class="cn-text">請試著和N4文法一起使用。</span>
+            <ul style="margin-top: 20px; list-style: circle; padding-left: 20px;">
+                <li><ruby>行事<rt>ぎょうじ</rt></ruby> <span class="cn-text" style="display:inline;">(活動)</span></li>
+                <li><ruby>物<rt>もの</rt></ruby> <span class="cn-text" style="display:inline;">(物品)</span></li>
+                <li><ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby> <span class="cn-text" style="display:inline;">(食物)</span></li>
+            </ul>
+        </div>
+        <div class="image-container">
+             <!-- Updated Image Source to reliable placeholder -->
+            <img class="bleed-image-side" src="https://placehold.co/600x800/d97706/ffffff?text=Kadomatsu+(門松)" alt="Kadomatsu Decoration">
+        </div>
+    </div>
+
+    <!-- Slide 5: Vocab Group 1 (Events) -->
+    <div class="slide-container" id="slide5">
+        <div class="slide-content-layer">
+            <h2 class="slide-title"><ruby>行事<rt>ぎょうじ</rt></ruby> (Events)</h2>
+            <div class="content-area">
+                <div class="tiled-content">
+                    <div class="image-tile">
+                        <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/b91c1c/ffffff?text=Hatsumode+(初詣)" alt="Hatsumode"></div>
+                        <p>1. <ruby>初詣<rt>はつもうで</rt></ruby></p>
+                        <span class="cn-text">新年首次參拜</span>
+                    </div>
+                    <div class="image-tile">
+                        <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/d97706/ffffff?text=Sunrise+(初日の出)" alt="Hatsuhinode"></div>
+                        <p>2. <ruby>初日の出<rt>はつひので</rt></ruby></p>
+                        <span class="cn-text">元旦日出</span>
+                    </div>
+                    <div class="image-tile">
+                        <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/555555/ffffff?text=Bell+(除夜の鐘)" alt="Joya no Kane"></div>
+                        <p>3. <ruby>除夜<rt>じょや</rt></ruby>の<ruby>鐘<rt>かね</rt></ruby></p>
+                        <span class="cn-text">除夕鐘聲</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Vocab Group 2 (Items) -->
+    <div class="slide-container" id="slide6">
+        <div class="slide-content-layer">
+            <h2 class="slide-title"><ruby>物<rt>もの</rt></ruby> (Items)</h2>
+            <div class="content-area">
+                <div class="tiled-content">
+                    <div class="image-tile">
+                        <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/b91c1c/ffffff?text=Otoshidama+(お年玉)" alt="Otoshidama"></div>
+                        <p>4. お<ruby>年玉<rt>としだま</rt></ruby></p>
+                        <span class="cn-text">壓歲錢</span>
+                    </div>
+                    <div class="image-tile">
+                        <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/f3f4f6/333333?text=Omikuji+(おみくじ)" alt="Omikuji"></div>
+                        <p>5. おみくじ</p>
+                        <span class="cn-text">神籤</span>
+                    </div>
+                    <div class="image-tile">
+                        <div class="image-wrapper" style="display: flex; align-items: center; justify-content: center; background-color: #fce7f3; color: #b91c1c; font-size: 60px;">
+                            <i class="fa-regular fa-envelope"></i>
+                        </div>
+                        <p>6. <ruby>年賀状<rt>ねんがじょう</rt></ruby></p>
+                        <span class="cn-text">賀年卡</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Vocab Group 3 (Food & Decor) -->
+    <div class="slide-container" id="slide7">
+        <div class="slide-content-layer">
+            <h2 class="slide-title"><ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby> (Food & Decor)</h2>
+            <div class="content-area">
+                <div class="tiled-content">
+                    <div class="image-tile">
+                         <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/1f2937/ffffff?text=Osechi+(おせち)" alt="Osechi"></div>
+                        <p>7. おせち<ruby>料理<rt>りょうり</rt></ruby></p>
+                        <span class="cn-text">御節料理</span>
+                    </div>
+                    <div class="image-tile">
+                         <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/f3f4f6/b91c1c?text=Ozoni+(お雑煮)" alt="Ozoni"></div>
+                        <p>8. お<ruby>雑煮<rt>ぞうに</rt></ruby></p>
+                        <span class="cn-text">年糕湯</span>
+                    </div>
+                    <div class="image-tile">
+                         <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/400x300/ffffff/d97706?text=Kagami+Mochi+(鏡餅)" alt="Kagami Mochi"></div>
+                        <p>9. <ruby>鏡餅<rt>かがみもち</rt></ruby></p>
+                        <span class="cn-text">鏡餅</span>
+                    </div>
+                    <div class="image-tile">
+                         <!-- Updated Image Source to reliable placeholder -->
+                        <div class="image-wrapper"><img src="https://placehold.co/600x800/d97706/ffffff?text=Kadomatsu+(門松)" alt="Kadomatsu"></div>
+                        <p>10. <ruby>門松<rt>かどまつ</rt></ruby></p>
+                        <span class="cn-text">門松</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Practice -->
+    <div class="slide-container" id="slide8">
+        <div class="slide-content-layer">
+            <h2 class="slide-title"><ruby>例文<rt>れいぶん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>りましょう！<br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">造句吧！</span></h2>
+            <div class="content-area">
+                <div class="two-column tiled">
+                    <div style="background-color: #fff; border-color: #ddd;">
+                        <h3><i class="fa-solid fa-xmark" style="color: #999;"></i> N5 レベル</h3>
+                        <p><ruby>初詣<rt>はつもうで</rt></ruby>に<ruby>行<rt>い</rt></ruby>きました。</p>
+                        <p><ruby>楽<rt>たの</rt></ruby>しかったです。</p>
+                        <p>おみくじをしました。</p>
+                    </div>
+                    <div style="background-color: #fff1f2; border-color: #b91c1c;">
+                        <h3><i class="fa-solid fa-check" style="color: #b91c1c;"></i> N4 レベル</h3>
+                        <p class="example-sentence"><strong><ruby>初詣<rt>はつもうで</rt></ruby></strong>に<ruby>行<rt>い</rt></ruby>って、<strong>おみくじ</strong>をしました。</p>
+                        <span class="cn-text">去初次參拜，然後求了籤。</span>
+                        <hr style="border-top: 1px dashed #b91c1c; margin: 15px 0;">
+                        <p class="example-sentence"><strong>お<ruby>年玉<rt>としだま</rt></ruby></strong>をもらったので、とても<ruby>嬉<rt>うれ</rt></ruby>しかったです。</p>
+                        <span class="cn-text">因為拿到了壓歲錢，所以非常開心。</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Roleplay 1 -->
+    <div class="slide-container" id="slide9">
+        <div class="slide-content-layer">
+            <h2 class="slide-title">Roleplay 1: <ruby>年末<rt>ねんまつ</rt></ruby>の<ruby>予定<rt>よてい</rt></ruby><br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">年末的計劃</span></h2>
+            <div class="content-area" style="width: 80%;">
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence"><ruby>冬休<rt>ふゆやす</rt></ruby>みはどこか<ruby>行<rt>い</rt></ruby>きますか？</p>
+                    <span class="cn-text">寒假去哪裡嗎？</span>
+                </div>
+                <div class="roleplay-box person-b">
+                    <span class="roleplay-speaker">Bさん:</span>
+                    <p class="example-sentence">いいえ。<ruby>寒<rt>さむ</rt></ruby>いから、<ruby>家<rt>いえ</rt></ruby>にいます。Aさんは？</p>
+                    <span class="cn-text">不。因為很冷，所以待在家裡。A呢？</span>
+                </div>
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence"><ruby>私<rt>わたし</rt></ruby>は<ruby>実家<rt>じっか</rt></ruby>に<ruby>帰<rt>かえ</rt></ruby>って、のんびりします。</p>
+                    <span class="cn-text">我回老家，悠閒地度過。</span>
+                </div>
+                <p style="margin-top: 10px; font-size: 18px; color: #666;"><i class="fa-solid fa-lightbulb" style="color: #d97706;"></i> Point: 「〜から」「〜て」</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Roleplay 2 -->
+    <div class="slide-container" id="slide10">
+        <div class="slide-content-layer">
+            <h2 class="slide-title">Roleplay 2: <ruby>神社<rt>じんじゃ</rt></ruby>で<br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">在神社</span></h2>
+            <div class="content-area" style="width: 80%;">
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence">すごい<ruby>人<rt>ひと</rt></ruby>ですね。</p>
+                    <span class="cn-text">好多人啊。</span>
+                </div>
+                <div class="roleplay-box person-b">
+                    <span class="roleplay-speaker">Bさん:</span>
+                    <p class="example-sentence"><ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>神社<rt>じんじゃ</rt></ruby>なので、<ruby>混<rt>こ</rt></ruby>んでいますね。</p>
+                    <span class="cn-text">因為是著名的神社，所以很擁擠呢。</span>
+                </div>
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence"><ruby>先<rt>さき</rt></ruby>にお<ruby>祈<rt>いの</rt></ruby>りをして、それからおみくじをしましょう。</p>
+                    <span class="cn-text">先祈禱，然後再求籤吧。</span>
+                </div>
+                <p style="margin-top: 10px; font-size: 18px; color: #666;"><i class="fa-solid fa-lightbulb" style="color: #d97706;"></i> Point: 「〜なので」「〜てから」</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: Roleplay 3 -->
+    <div class="slide-container" id="slide11">
+        <div class="slide-content-layer">
+            <h2 class="slide-title">Roleplay 3: <ruby>新年<rt>しんねん</rt></ruby>の<ruby>挨拶<rt>あいさつ</rt></ruby><br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">新年的問候</span></h2>
+            <div class="content-area" style="width: 80%;">
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence">あけましておめでとうございます。</p>
+                    <span class="cn-text">新年快樂。</span>
+                </div>
+                <div class="roleplay-box person-b">
+                    <span class="roleplay-speaker">Bさん:</span>
+                    <p class="example-sentence">おめでとうございます。<ruby>今年<rt>ことし</rt></ruby>もよろしくお<ruby>願<rt>ねが</rt></ruby>いします。</p>
+                    <span class="cn-text">恭喜恭喜。今年也請多多指教。</span>
+                </div>
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence">さあ、おせちを<ruby>食<rt>た</rt></ruby>べましょう。<ruby>母<rt>はは</rt></ruby>が<ruby>作<rt>つく</rt></ruby>りましたから。</p>
+                    <span class="cn-text">來，吃御節料理吧。因為是我媽媽做的。</span>
+                </div>
+                <p style="margin-top: 10px; font-size: 18px; color: #666;"><i class="fa-solid fa-lightbulb" style="color: #d97706;"></i> Point: 「挨拶(Set Phrases)」「〜から」</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 12: Roleplay 4 -->
+    <div class="slide-container" id="slide12">
+        <div class="slide-content-layer">
+            <h2 class="slide-title">Roleplay 4: お<ruby>年玉<rt>としだま</rt></ruby><br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">壓歲錢</span></h2>
+            <div class="content-area" style="width: 80%;">
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence"><ruby>甥<rt>おい</rt></ruby>っ<ruby>子<rt>こ</rt></ruby>にお<ruby>年玉<rt>としだま</rt></ruby>をあげましたか？</p>
+                    <span class="cn-text">給侄子壓歲錢了嗎？</span>
+                </div>
+                <div class="roleplay-box person-b">
+                    <span class="roleplay-speaker">Bさん:</span>
+                    <p class="example-sentence">はい、あげました。<ruby>子供<rt>こども</rt></ruby>はいいですね。</p>
+                    <span class="cn-text">是的，給了。小孩子真好啊。</span>
+                </div>
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence"><ruby>私<rt>わたし</rt></ruby>も<ruby>欲<rt>ほ</rt></ruby>しいですが、<ruby>大人<rt>おとな</rt></ruby>なので<ruby>我慢<rt>がまん</rt></ruby>します。</p>
+                    <span class="cn-text">我也想要，但是因為是大人了，所以忍耐一下。</span>
+                </div>
+                <p style="margin-top: 10px; font-size: 18px; color: #666;"><i class="fa-solid fa-lightbulb" style="color: #d97706;"></i> Point: 「〜が(but)」「〜なので」</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 13: Roleplay 5 -->
+    <div class="slide-container" id="slide13">
+        <div class="slide-content-layer">
+            <h2 class="slide-title">Roleplay 5: <ruby>正月<rt>しょうがつ</rt></ruby><ruby>太<rt>ぶと</rt></ruby>り？<br><span class="cn-text" style="font-size: 0.5em; font-weight: normal; color: #666;">過年胖了嗎？</span></h2>
+            <div class="content-area" style="width: 80%;">
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence">お<ruby>正月<rt>しょうがつ</rt></ruby>はどうでしたか？</p>
+                    <span class="cn-text">正月過得怎麼樣？</span>
+                </div>
+                <div class="roleplay-box person-b">
+                    <span class="roleplay-speaker">Bさん:</span>
+                    <p class="example-sentence"><ruby>食<rt>た</rt></ruby>べてばかりいたので、<ruby>太<rt>ふと</rt></ruby>りました。</p>
+                    <span class="cn-text">因為光吃東西，所以胖了。</span>
+                </div>
+                <div class="roleplay-box">
+                    <span class="roleplay-speaker">Aさん:</span>
+                    <p class="example-sentence"><ruby>私<rt>わたし</rt></ruby>もです。<ruby>明日<rt>あした</rt></ruby>からダイエットします。</p>
+                    <span class="cn-text">我也是。從明天開始減肥。</span>
+                </div>
+                <p style="margin-top: 10px; font-size: 18px; color: #666;"><i class="fa-solid fa-lightbulb" style="color: #d97706;"></i> Point: 「〜てばかり(only doing...)」</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14: Q&A -->
+    <div class="slide-container" id="slide14">
+        <div class="slide-content-layer">
+            <div class="qa-layout" style="text-align: center;">
+                <h2 style="font-size: 60px; color: #b91c1c; margin-bottom: 20px;">ご<ruby>質問<rt>しつもん</rt></ruby>はありますか？</h2>
+                <span class="cn-text" style="font-size: 24px;">有什麼問題嗎？</span>
+                <div style="font-size: 100px; color: #d97706; margin: 30px 0;">
+                    <i class="fa-solid fa-torii-gate"></i>
+                </div>
+                <p class="subtitle">あけましておめでとうございます！<br><span class="cn-text">新年快樂！</span></p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Floating Toolbar -->
+<div class="toolbar" id="mainToolbar">
+    <button class="tool-btn" id="prevBtn" title="Previous Slide"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="tool-btn" id="nextBtn" title="Next Slide"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="divider"></div>
+    <button class="tool-btn active" id="penTool" title="Pen"><i class="fa-solid fa-pen"></i></button>
+    <button class="tool-btn" id="eraserTool" title="Eraser"><i class="fa-solid fa-eraser"></i></button>
+    <button class="tool-btn" id="textTool" title="Text"><i class="fa-solid fa-font"></i></button>
+    <button class="tool-btn" id="moveTool" title="Move Text"><i class="fa-solid fa-arrows-up-down-left-right"></i></button>
+    <div class="divider"></div>
+    <div class="palette" id="colorPalette">
+        <!-- Generated by JS -->
+    </div>
+    <div class="divider"></div>
+    <button class="tool-btn" id="printBtn" title="Print PDF"><i class="fa-solid fa-print"></i></button>
+</div>
+
+<script>
+    /* --- CONFIGURATION --- */
+    const colors = ['#000000', '#FF0000', '#0000FF', '#008000', '#FFA500', '#800080', '#FFC0CB', '#00FFFF', '#A52A2A', '#808080'];
+    const slides = document.querySelectorAll('.slide-container');
+    const toolbar = document.getElementById('mainToolbar');
+    const paletteContainer = document.getElementById('colorPalette');
+    
+    let currentSlideIndex = 0;
+    let currentTool = 'pen'; // pen, eraser, text, move
+    let currentColor = colors[1]; // Default Red
+    let isDrawing = false;
+    let lastX = 0;
+    let lastY = 0;
+    let activeTextElement = null; // For moving
+    let offsetX = 0;
+    let offsetY = 0;
+
+    /* --- INITIALIZATION --- */
+    
+    // 1. Setup Slides & Canvas Layers
+    slides.forEach((slide, index) => {
+        // Create Canvas
+        const canvas = document.createElement('canvas');
+        canvas.classList.add('draw-layer');
+        // Set actual canvas resolution matches css size
+        canvas.width = 1280;
+        canvas.height = 720;
+        slide.appendChild(canvas);
+
+        // Create Text Layer
+        const textLayer = document.createElement('div');
+        textLayer.classList.add('user-text-layer');
+        slide.appendChild(textLayer);
+
+        // Setup Events per slide
+        setupSlideEvents(slide, canvas, textLayer);
+    });
+
+    // 2. Setup Palette
+    colors.forEach(color => {
+        const swatch = document.createElement('div');
+        swatch.classList.add('color-swatch');
+        swatch.style.backgroundColor = color;
+        if(color === currentColor) swatch.classList.add('active');
+        swatch.addEventListener('click', () => {
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            swatch.classList.add('active');
+            currentColor = color;
+            // Update selected text if any
+            // (Optional enhancement)
+        });
+        paletteContainer.appendChild(swatch);
+    });
+
+    // 3. Navigation Logic
+    function showSlide(index) {
+        slides.forEach(s => s.classList.remove('active'));
+        if (index >= 0 && index < slides.length) {
+            slides[index].classList.add('active');
+            currentSlideIndex = index;
+        }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+        if (currentSlideIndex > 0) showSlide(currentSlideIndex - 1);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        if (currentSlideIndex < slides.length - 1) showSlide(currentSlideIndex + 1);
+    });
+
+    // 4. Print Logic
+    document.getElementById('printBtn').addEventListener('click', () => {
+        window.print();
+    });
+
+    // 5. Tool Selection Logic
+    const tools = ['pen', 'eraser', 'text', 'move'];
+    tools.forEach(tool => {
+        document.getElementById(tool + 'Tool').addEventListener('click', (e) => {
+            currentTool = tool;
+            // Update UI
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            
+            // Update Cursor/Pointer Events logic
+            updateInteractionState();
+        });
+    });
+
+    function updateInteractionState() {
+        const activeSlide = slides[currentSlideIndex];
+        const canvas = activeSlide.querySelector('.draw-layer');
+        const textLayer = activeSlide.querySelector('.user-text-layer');
+        
+        if (currentTool === 'pen' || currentTool === 'eraser') {
+            canvas.style.pointerEvents = 'auto';
+            textLayer.style.pointerEvents = 'none';
+        } else if (currentTool === 'text') {
+            canvas.style.pointerEvents = 'none';
+            textLayer.style.pointerEvents = 'auto'; 
+            textLayer.style.cursor = 'text';
+        } else if (currentTool === 'move') {
+            canvas.style.pointerEvents = 'none';
+            textLayer.style.pointerEvents = 'auto';
+            textLayer.style.cursor = 'default';
+        }
+    }
+
+    /* --- INTERACTION LOGIC --- */
+
+    function setupSlideEvents(slide, canvas, textLayer) {
+        const ctx = canvas.getContext('2d');
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // DRAWING EVENTS
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            // Scale if content is resized (though fixed 1280x720 in this design)
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (currentTool !== 'pen' && currentTool !== 'eraser') return;
+            isDrawing = true;
+            const pos = getPos(e);
+            lastX = pos.x;
+            lastY = pos.y;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            if (currentTool !== 'pen' && currentTool !== 'eraser') return;
+            
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+            
+            if (currentTool === 'pen') {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.strokeStyle = currentColor;
+                ctx.lineWidth = 3;
+            } else {
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.lineWidth = 20;
+            }
+            
+            ctx.stroke();
+            lastX = pos.x;
+            lastY = pos.y;
+        });
+
+        const stopDrawing = () => isDrawing = false;
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // TEXT TOOL EVENTS (On Text Layer Background)
+        textLayer.addEventListener('click', (e) => {
+            if (currentTool !== 'text') return;
+            // Prevent triggering if clicked on existing text
+            if (e.target !== textLayer) return;
+
+            const rect = textLayer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const textBox = document.createElement('div');
+            textBox.contentEditable = true;
+            textBox.classList.add('user-text-item');
+            textBox.style.left = x + 'px';
+            textBox.style.top = y + 'px';
+            textBox.style.color = currentColor;
+            textBox.innerText = 'Text'; // Placeholder
+            
+            // Add Drag Logic to specific item
+            addDragLogic(textBox);
+            
+            textLayer.appendChild(textBox);
+            textBox.focus();
+            
+            // Auto-switch to move? No, keep adding text until user switches.
+        });
+    }
+
+    function addDragLogic(el) {
+        el.addEventListener('mousedown', (e) => {
+            if (currentTool !== 'move') return;
+            activeTextElement = el;
+            const rect = el.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            el.style.cursor = 'grabbing';
+        });
+    }
+
+    // GLOBAL MOUSE EVENTS FOR DRAGGING (To handle fast movements outside element)
+    window.addEventListener('mousemove', (e) => {
+        if (!activeTextElement || currentTool !== 'move') return;
+        
+        const parent = activeTextElement.parentElement; // textLayer
+        const parentRect = parent.getBoundingClientRect();
+        
+        let newX = e.clientX - parentRect.left - offsetX;
+        let newY = e.clientY - parentRect.top - offsetY;
+
+        activeTextElement.style.left = newX + 'px';
+        activeTextElement.style.top = newY + 'px';
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (activeTextElement) {
+            activeTextElement.style.cursor = 'move';
+            activeTextElement = null;
+        }
+    });
+
+    // Initial check
+    updateInteractionState();
+
+</script>
+</body>
+</html>
